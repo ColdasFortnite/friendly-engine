@@ -1,0 +1,20 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  elf:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -j -o mmr_v11_full.zip -x '*/build.yml' -d src
+      - run: sudo apt-get update && sudo apt-get install -y clang-18 lld-18
+      - run: |
+          wget -O sdk.zip https://github.com/ps5-payload-dev/sdk/releases/latest/download/ps5-payload-sdk.zip
+          sudo unzip -q sdk.zip -d /opt
+      - run: python3 make_plan.py
+        working-directory: src
+      - run: make
+        working-directory: src
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mmr_v11
+          path: src/mmr_v11.elf
